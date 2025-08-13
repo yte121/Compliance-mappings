@@ -1,0 +1,173 @@
+{
+  "apiEndpoints": {
+    "GetUsers": {
+      "method": "GET",
+      "endpoint": {
+        "type": "static",
+        "value": "api/v1/users"
+      },
+      "auth": {
+        "type": "bearer_token",
+        "param": "api_key"
+      },
+      "pagination": {
+        "type": "emptyPage",
+        "params": {
+          "page": {
+            "type": "dynamic",
+            "value": 1
+          },
+          "per_page": {
+            "type": "static",
+            "value": 1
+          }
+        },
+        "paginationField": "users"
+      }
+    },
+    "GetIntegrations": {
+      "method": "GET",
+      "endpoint": {
+        "type": "static",
+        "value": "api/v1/integrations"
+      },
+      "auth": {
+        "type": "bearer_token",
+        "param": "api_key"
+      },
+      "pagination": {
+        "type": "emptyPage",
+        "params": {
+          "page": {
+            "type": "dynamic",
+            "value": 1
+          },
+          "per_page": {
+            "type": "static",
+            "value": 10
+          }
+        },
+        "paginationField": "integrations"
+      }
+    }
+  },
+  "findings": [
+    {
+      "controlId": "AHA07",
+      "faircamId": "PMP,MFA",
+      "faircamName": "Password Management & Policy,Multi-Factor Authentication",
+      "name": "Ensure default authentication method is not set to password in Aha!",
+      "description": "The default authentication method in Aha! is set to password-based authentication. This misconfiguration can expose the system to security risks, as password-only authentication is vulnerable to attacks such as brute force, phishing, and credential stuffing. It is recommended to use stronger authentication methods, such as Multi-Factor Authentication (MFA) or Single Sign-On (SSO), to enhance security and reduce the risk of unauthorized access.",
+      "impact": "Increased risk of unauthorized access due to weak passwords or compromised user credentials.\nVulnerability to brute-force attacks, credential stuffing, and phishing.\nPotential non-compliance with industry security standards and regulations.\nIncreased likelihood of data breaches and exposure of sensitive information.\nPossible reputational damage and loss of customer trust following a security incident.",
+      "recommendation": "Log in with an admin account and go to the account settings.\nIn the account settings, configure Single Sign-On (SSO).\nNavigate to the 'Users' section, select a user, and in the 'Identity Provider' dropdown, choose the configured SSO",
+      "reference": "https://www.ibm.com/docs/en/was/8.5.5?topic=users-selecting-authentication-mechanism",
+      "severity": "Medium",
+      "ccssScore": 4.6,
+      "ccssVector": "AV:N/AC:C/Au:M/C:L/I:L/A:L/PL:R/EM:A",
+      "checks": [
+        {
+          "parameter": "GetUsers.identity_provider.type",
+          "operator": "notEquals",
+          "value": "password"
+        }
+      ]
+
+
+    },
+    {
+      "controlId": "AHA01",
+      "faircamId": "AC",
+      "faircamName": "Access Control",
+      "name": "Ensure more than one 'Full Administrator' account exists in Aha!",
+      "description": "Aha! should have more than one 'Full Administrator' account to ensure redundancy and prevent a single point of failure. Relying on a single administrator account can create risks, such as losing access to critical administrative functionalities in the event that the account is locked, disabled, or compromised. It is best practice to have at least two 'Full Administrator' accounts, so the organization can maintain proper control and administration over the Aha! instance at all times.",
+      "impact": "Relying on a single 'Full Administrator' account creates a risk of losing access to the system if the account becomes locked, disabled, or compromised.\nIf the only administrator account becomes unavailable, it could delay critical system configurations, user management, or troubleshooting.\nWithout multiple full admin accounts, an accidental lockout of the single admin account could prevent timely access to necessary system controls.",
+      "recommendation": "Log in with an admin account.\nNavigate to the 'Users' section under billing.\nReview the user permissions and upgrade the standard user to an admin role.",
+      "reference": "https://www.zluri.com/blog/saas-user-management",
+      "severity": "High",
+      "ccssScore": 8.9,
+      "ccssVector": "AV:N/AC:H/Au:M/C:C/I:C/A:C/PL:R/EM:P",
+      "checks": [
+        {
+          "parameter": "GetUsers.administrator",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "parameter": "GetUsers.accessed_at",
+          "operator": "notEquals",
+          "value": null
+        }
+      ]
+    },
+    {
+      "controlId": "AHA02",
+      "faircamId": "AC",
+      "faircamName": "Access Control",
+      "name": "Ensure no more than 4 'Full Administrator' account exists in Aha!",
+      "description": "Aha! should have a controlled number of 'Full Administrator' accounts to maintain proper access management and security oversight. Having more than four 'Full Administrator' accounts increases the risk of unauthorized access, administrative errors, and potential abuse of privileges. It is important to limit the number of full admin accounts to ensure that only necessary personnel have elevated permissions, thereby reducing the attack surface and improving system security.",
+      "impact": "Having too many 'Full Administrator' accounts increases the chances of unauthorized individuals gaining elevated access to critical system settings and data.\nWith multiple full admin accounts, it becomes more difficult to track and audit administrative activities, leading to potential misuse or unintentional configuration changes.\nA larger number of full admin accounts increases the likelihood that an account could be compromised, leading to a more significant security risk.",
+      "recommendation": "Log in with an admin account.\nNavigate to the 'Users' section under billing.\nReview the user permissions and reduce the admin user to an standard role.",
+      "reference": "https://www.zluri.com/blog/saas-user-management",
+      "severity": "High",
+      "ccssScore": 8.9,
+      "ccssVector": "AV:N/AC:H/Au:M/C:C/I:C/A:C/PL:R/EM:P",
+      "checks": [
+        {
+          "parameter": "GetUsers.administrator",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "parameter": "GetUsers.accessed_at",
+          "operator": "notEquals",
+          "value": null
+        }
+      ]
+    },
+    {
+      "controlId": "AHA03",
+      "faircamId": "AC",
+      "faircamName": "Access Control",
+      "name": "Ensure user invitations older than 7 days are removed from Aha!",
+      "description": "User invitations older than 7 days in Aha! should be removed to prevent unauthorized access or unnecessary clutter in the system. Leaving invitations open for extended periods increases the risk of expired or forgotten invitations being exploited by unauthorized users. Removing outdated invitations ensures that only valid, active users can access the platform, contributing to a more secure and organized environment.",
+      "impact": "Expired or forgotten invitations could be used by unauthorized individuals to gain access to the system.\nOver time, expired invitations may accumulate, making it difficult to manage and track active users accurately.\nUnused or outdated invitations may present a security vulnerability, especially if they are not properly cleaned up.",
+      "recommendation": "Log in with an admin account.\nNavigate to the 'Users' section under billing.\nClick on each user and valiate the user where 'Resend Invite' button is visible",
+      "reference": "https://security.stackexchange.com/questions/229119/when-should-user-invite-links-tokens-expire",
+      "severity": "Medium",
+      "ccssScore": 4.6,
+      "ccssVector": "AV:N/AC:C/Au:M/C:L/I:L/A:L/PL:R/EM:A",
+      "checks": [
+        {
+          "parameter": "GetUsers.created_at",
+          "operator": "dateDiffInDays",
+          "value": "<7"
+        },
+        {
+          "parameter": "GetUsers.accessed_at",
+          "operator": "notEquals",
+          "value": null
+        }
+      ]
+    },
+    {
+      "controlId": "AHA05",
+      "faircamId": "AC",
+      "faircamName": "Access Control",
+      "name": "Ensure integrations are configured in Aha!",
+      "description": "Integrations in Aha! should be configured properly to ensure seamless data flow between Aha! and other critical systems. This includes setting up integrations with project management tools, version control systems, and other software platforms that the organization relies on. If integrations are not configured, it can lead to manual data entry, inconsistent information, and fragmented workflows. Ensuring these integrations are set up correctly helps streamline processes and improve productivity.",
+      "impact": "Without configured integrations, users may need to manually input data across systems, increasing the risk of errors and wasting valuable time.\nLack of integrations can lead to disconnected systems, making it difficult to maintain a unified view of data and processes.\nWithout proper integrations, data may become inconsistent across systems, causing confusion and incorrect decision-making.",
+      "recommendation": "Log in with an admin account.\nNavigate to the 'Account Sessings' and select Integrations\nConfigure the required integration",
+      "reference": "https://www.aha.io/product/integrations",
+      "severity": "Medium",
+      "ccssScore": 4.6,
+      "ccssVector": "AV:N/AC:C/Au:M/C:L/I:L/A:L/PL:R/EM:A",
+      "checks": [
+        {
+          "parameter": "GetIntegrations",
+          "operator": "notEquals",
+          "value": null
+        }
+      ]
+    }
+  ]
+}
